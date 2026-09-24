@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="The rings placeholder">
+<defs>
+<radialGradient id="g" cx="57%" cy="38%" r="85%"><stop offset="0" stop-color="#e0c79a" stop-opacity=".55"/><stop offset=".45" stop-color="#403628"/><stop offset="1" stop-color="#121212"/></radialGradient>
+<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="url(#g)"/>
+<rect width="100%" height="100%" filter="url(#n)"/>
+<rect width="100%" height="100%" fill="url(#v)"/>
+<rect x="32" y="32" width="736" height="736" fill="none" stroke="#f3ede4" stroke-opacity=".18"/>
+<text x="50%" y="400" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="52" fill="#f3ede4" fill-opacity=".85">The rings</text>
+<text x="50%" y="456" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" letter-spacing="5" fill="#c9a96e">WEDDING · REPLACE</text>
+</svg>

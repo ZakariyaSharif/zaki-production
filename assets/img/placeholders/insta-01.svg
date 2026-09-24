@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Instagram post 1 placeholder">
+<defs>
+<radialGradient id="g" cx="27%" cy="60%" r="85%"><stop offset="0" stop-color="#d4b483" stop-opacity=".55"/><stop offset=".45" stop-color="#5a3b2a"/><stop offset="1" stop-color="#1d1612"/></radialGradient>
+<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>
+</defs>
+<rect width="100%" height="100%" fill="url(#g)"/>
+<rect width="100%" height="100%" filter="url(#n)"/>
+<rect width="100%" height="100%" fill="url(#v)"/>
+<rect x="24" y="24" width="552" height="552" fill="none" stroke="#f3ede4" stroke-opacity=".18"/>
+<text x="50%" y="300" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="39" fill="#f3ede4" fill-opacity=".85">Instagram post 1</text>
+<text x="50%" y="342" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="4" fill="#c9a96e">@ZAKIPRODUCTION</text>
+</svg>

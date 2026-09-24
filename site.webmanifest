@@ -1,0 +1,12 @@
+{
+  "name": "Zaki Production",
+  "short_name": "Zaki Prod.",
+  "icons": [
+    { "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "theme_color": "#0B0B0C",
+  "background_color": "#0B0B0C",
+  "display": "standalone",
+  "start_url": "/"
+}

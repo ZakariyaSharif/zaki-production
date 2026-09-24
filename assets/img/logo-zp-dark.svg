@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zaki Production monogram">
+  <circle cx="32" cy="32" r="30.5" fill="none" stroke="#8A6D3B" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#8A6D3B" stroke-opacity=".35" stroke-width=".6"/>
+  <text x="32" y="41" text-anchor="middle" font-family="'Cormorant Garamond','Playfair Display',Georgia,serif" font-size="26" font-weight="500" letter-spacing="-1" fill="#0B0B0C">Z<tspan fill="#8A6D3B" font-style="italic">P</tspan></text>
+</svg>
