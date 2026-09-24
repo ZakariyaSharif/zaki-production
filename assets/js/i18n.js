@@ -73,7 +73,6 @@ window.ZP_I18N = {
     "about.k2d": "Zachte begeleiding, echte emotie, geen stijve poses.",
     "about.k3": "Snelle levering",
     "about.k3d": "Sneak peek in 48 u, volledige galerij in 3–4 weken.",
-    "about.gear": "Materiaal:",
 
     "process.eyebrow": "Werkwijze",
     "process.title": "Van eerste bericht tot eindfilm",
@@ -236,7 +235,6 @@ window.ZP_I18N = {
     "about.k2d": "Hagid jilicsan, dareen dhab ah, iska-dhigid la'aan.",
     "about.k3": "Gaarsiin degdeg ah",
     "about.k3d": "Hordhac 48 saacadood, gallery buuxa 3–4 toddobaad.",
-    "about.gear": "Qalabka:",
 
     "process.eyebrow": "Habka",
     "process.title": "Fariinta koowaad ilaa filimka ugu dambeeya",

@@ -26,7 +26,7 @@ assets/video/           ← put hero.mp4 / hero.webm here
 | **Google Analytics** | `config.js` → `googleAnalyticsId` | `G-XXXXXXXXXX`. Loads **only after cookie consent**. |
 | **Meta Pixel** | `config.js` → `metaPixelId` | Loads only after marketing consent. Leads are tracked as `Lead`. |
 | **Testimonials** | `index.html` `#testimonials` + `i18n.js` (`reviews.*`) | Replace with real reviews. |
-| **About story & gear** | `index.html` `#about` + `i18n.js` (`about.*`) | |
+| **About story** | `index.html` `#about` + `i18n.js` (`about.*`) | |
 | **FAQ answers** | `index.html` `#faq` + `i18n.js` (`faq.*`) | Check deposit %, travel radius and delivery times match your contract. |
 | **Somali text** | `i18n.js` → `so` | Machine-assisted. Please review. |
 

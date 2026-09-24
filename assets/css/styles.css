@@ -297,8 +297,6 @@ body.nav-open .site-header { background: var(--bg); -webkit-backdrop-filter: non
 .pillars li { padding-left: 1rem; border-left: 1px solid var(--gold); }
 .pillars strong { display: block; font: 500 1.35rem/1.2 var(--serif); }
 .pillars span { color: var(--muted); font-size: .95rem; }
-.gear { font-size: .88rem; color: var(--muted); margin-bottom: 2rem; }
-.gear span { color: var(--gold); letter-spacing: .15em; text-transform: uppercase; font-size: .72rem; font-weight: 500; }
 
 /* ---------- Process ---------- */
 .steps { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
