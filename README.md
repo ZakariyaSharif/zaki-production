@@ -22,7 +22,7 @@ assets/video/           ← put hero.mp4 / hero.webm here
 | **Form email** | `config.js` → `formEndpoint` | Uses FormSubmit → `zakiproduction10@gmail.com`. **The first submission sends an activation email. Click it once.** |
 | **WhatsApp / email** | `config.js` | `whatsappNumber` must be digits only: `32456541151`. |
 | **Company no. / VAT** | `config.js` → `business` + `privacy.html` | Your KBO/BCE number. |
-| **Domain** | `index.html` `<head>` (canonical, og:url, og:image, JSON-LD), `robots.txt`, `sitemap.xml` | Currently `https://www.zakiproduction.be/`. Find & replace. |
+| **Domain** | `index.html` `<head>` (canonical, og:url, og:image, JSON-LD), `robots.txt`, `sitemap.xml` | Currently `https://zakariyasharif.github.io/zaki-production/`. When you get your own domain, find & replace it everywhere. |
 | **Google Analytics** | `config.js` → `googleAnalyticsId` | `G-XXXXXXXXXX`. Loads **only after cookie consent**. |
 | **Meta Pixel** | `config.js` → `metaPixelId` | Loads only after marketing consent. Leads are tracked as `Lead`. |
 | **Testimonials** | `index.html` `#testimonials` + `i18n.js` (`reviews.*`) | Replace with real reviews. |
