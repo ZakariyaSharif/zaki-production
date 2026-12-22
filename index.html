@@ -79,6 +79,47 @@
 
   <!-- Analytics placeholders: Google Analytics 4 + Meta Pixel.
        Nothing loads until the visitor accepts cookies. Set your IDs in assets/js/config.js -->
+  <script>
+    try {
+      if (localStorage.getItem('zp-theme') === 'light')
+        document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    main :is(h1,h2,h3,p,a), .site-footer {overflow-wrap:anywhere}
+    main .btn {white-space:normal;text-align:center}
+    .header-inner {max-width:1360px}
+    @media(max-width:1199px) and (min-width:1100px){.header-inner .brand-name{display:none}}
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg:white; --bg-alt:#faf8f4; --surface:#fff;
+      --line:#ded7ca; --text:#241e19; --muted:#61594f;
+      --gold:#78551f; --gold-soft:#f5ecda; --ink:white;
+    }
+    [data-theme="light"] .hero-shade {
+      background:linear-gradient(180deg,#ffffffef,transparent 45%,#ffffffea),
+                 linear-gradient(105deg,#fffcf6f7 15%,#fffaf0db 65%,#ffffff90);
+    }
+    [data-theme="light"] .site-header.is-scrolled {background:#ffffffef}
+    [data-theme="light"] :is(.hero-sub,.hero-hud,.checklist li,.about-text>p) {color:var(--text)}
+    [data-theme="light"] :is(.btn-ghost,.field input,.field select,.field textarea,.filter:hover) {border-color:#978c79}
+    [data-theme="light"] .btn-gold:hover {background:#533811}
+    [data-theme="light"] :is(.lightbox,.m-open) {--text:white;--muted:#eee;color:white}
+    [data-theme="light"] .brand-mark {background:#241e19;border-radius:50%}
+    .theme-toggle {display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--text)}
+    .theme-toggle:hover {background:var(--gold-soft)}
+    .theme-toggle .moon,[data-theme="light"] .theme-toggle .sun {display:none}
+    [data-theme="light"] .theme-toggle .moon {display:block}
+    @media(min-width:1100px){
+      .header-inner {gap:.6rem}
+      .header-social {display:none}
+      .main-nav li a {padding-inline:.4rem;letter-spacing:.11em;white-space:nowrap}
+      .brand-name,.header-actions .btn-sm {white-space:nowrap}
+    }
+    @media(min-width:1300px){.header-social {display:flex}}
+    @media(max-width:375px){.header-actions,.header-inner{gap:3px}.lang-switch button{padding-inline:4px;min-width:30px}}
+  </style>
 </head>
 
 <body>
@@ -117,6 +158,34 @@
           <a href="https://www.tiktok.com/@zaki.production4" data-href="tiktok" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon"><use href="#i-tiktok"/></svg></a>
           <a href="https://www.facebook.com/people/Zaki-Production/61593037636174/" data-href="facebook" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon"><use href="#i-facebook"/></svg></a>
         </div>
+        <button type="button" class="theme-toggle" aria-label="Light mode">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            <path class="moon" d="M21 13A9 9 0 0111 3a9 9 0 1010 10Z"/>
+          </svg>
+        </button>
+        <script>
+          (() => {
+            const root = document.documentElement;
+            const button = document.querySelector('.theme-toggle');
+            const labels = {en:'Light mode',nl:'Lichte modus',so:'Habka iftiinka'};
+            function sync() {
+              const light = root.dataset.theme === 'light';
+              const name = labels[root.lang] || labels.en;
+              button.setAttribute('aria-label', name);
+              button.setAttribute('aria-pressed', String(light));
+              button.title = name;
+              document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : '#0B0B0C';
+            }
+            button.addEventListener('click', () => {
+              root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+              try { localStorage.setItem('zp-theme', root.dataset.theme); } catch {}
+              sync();
+            });
+            new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['lang']});
+            sync();
+          })();
+        </script>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" data-lang="nl" aria-pressed="false">NL</button>
@@ -144,7 +213,6 @@
         </video>
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
-      <div class="letterbox letterbox-top" aria-hidden="true"></div>
       <div class="letterbox letterbox-bottom" aria-hidden="true"></div>
 
       <div class="hero-hud" aria-hidden="true">
