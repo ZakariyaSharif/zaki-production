@@ -26,12 +26,12 @@ window.ZP_CONFIG = {
   },
 
   /* ---- Packages & prices -----------------------------------------------
-     !! EXAMPLE PRICES: REPLACE WITH YOUR OWN BEFORE GOING LIVE !!
      Shown as "From €X". Use a string so you can write "1.450" or "On request". */
   prices: {
-    photo: "1.200",
-    video: "1.500",
-    combo: "2.400"
+    photo: "399",
+    video: "799",
+    combo: "1.199",
+    session: "199"
   },
   currency: "€",
 
