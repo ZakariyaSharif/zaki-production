@@ -30,7 +30,7 @@ window.ZP_CONFIG = {
   prices: {
     photo: "399",
     video: "799",
-    combo: "1.199",
+    combo: "1.099",
     session: "199"
   },
   currency: "€",
