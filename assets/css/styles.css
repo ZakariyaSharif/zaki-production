@@ -493,3 +493,9 @@ body.nav-open .site-header { background: var(--bg); -webkit-backdrop-filter: non
   .grain { display: none; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+.session-card { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .session-card { display: grid; grid-template-columns: 2fr 1fr 1.4fr; align-items: center; gap: 2rem; }
+  .session-card .price, .session-card .price-val { margin: 0; }
+}
