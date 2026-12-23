@@ -496,6 +496,7 @@ body.nav-open .site-header { background: var(--bg); -webkit-backdrop-filter: non
 
 .session-card { grid-column: 1 / -1; }
 @media (min-width: 900px) {
-  .session-card { display: grid; grid-template-columns: 2fr 1fr 1.4fr; align-items: center; gap: 2rem; }
-  .session-card .price, .session-card .price-val { margin: 0; }
+  .session-card { display: grid; grid-template-columns: 1.25fr 1.45fr 1fr; align-items: center; gap: 2rem; }
+  .session-card .price { margin: 1rem 0 0; padding: 0; border: 0; }
+  .session-card .checklist { margin: 0; }
 }
