@@ -27,7 +27,27 @@
     $$("[data-href]").forEach(function (a) {
       var key = a.getAttribute("data-href");
       if (key === "whatsapp" && CFG.whatsappNumber) a.href = waLink();
-      else if (key === "email" && CFG.email) a.href = "mailto:" + CFG.email;
+      else if (key === "email" && CFG.email) {
+        a.href = "mailto:" + CFG.email;
+        if (a.classList.contains("direct-link")) {
+          // Keep the native mail option for visitors who do not use Gmail.
+          var nativeMail = document.createElement("a");
+          nativeMail.href = a.href;
+          nativeMail.setAttribute("data-href", "email");
+          nativeMail.setAttribute("data-i18n", "contact.mailApp");
+          nativeMail.textContent = "Open in my email app";
+          nativeMail.style.cssText = "text-decoration:underline;text-underline-offset:4px;padding:8px 0;justify-self:start";
+          a.after(nativeMail);
+          if (I18N.nl) I18N.nl["contact.mailApp"] = "Open in mijn e-mailapp";
+          if (I18N.so) I18N.so["contact.mailApp"] = "Ku fur app-ka emailka";
+          var caption = a.querySelector("small");
+          caption.removeAttribute("data-i18n");
+          caption.textContent = "Gmail ↗";
+          a.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CFG.email);
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
       else if (social[key]) a.href = social[key];
     });
     $$("[data-bind]").forEach(function (el) {
