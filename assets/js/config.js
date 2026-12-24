@@ -13,10 +13,10 @@ window.ZP_CONFIG = {
   whatsappMessage: "Hi Zaki! I'd like to ask about availability for my event.",
 
   /* ---- Contact form ----------------------------------------------------- */
-  // The quote form stays on this site. After Send, the visitor opens a WhatsApp
-  // or email draft with the inquiry already filled in, then presses Send there.
-  // FormSubmit is not used: its submission endpoint can fail and take the
-  // visitor off the site.
+  // Web3Forms emails the inquiry to the address above. The access key is public
+  // by design. If Web3Forms fails, the page offers WhatsApp and email drafts.
+  web3formsAccessKey: "37f2c22d-3c1f-4f92-8152-c022efe770aa",
+  web3formsEndpoint: "https://api.web3forms.com/submit",
 
   /* ---- Social ----------------------------------------------------------- */
   social: {

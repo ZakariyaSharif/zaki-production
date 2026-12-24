@@ -19,7 +19,7 @@ assets/video/           ← put hero.mp4 / hero.webm here
 |---|---|---|
 | **Prices** | `config.js` → `prices` | The current numbers are **examples only**. Also update the fallback text inside `data-price` spans in `index.html` for no-JS/SEO. |
 | **What's included** | `index.html` → `#services` + `i18n.js` (`services.*`) | Edit the English in HTML and the NL/SO in `i18n.js`. |
-| **Form email** | Contact form | After **Send my request**, the visitor stays on the site and opens a WhatsApp or email draft with the inquiry already filled in, then presses Send. The form does not post to FormSubmit. |
+| **Form email** | `config.js` → `web3formsAccessKey` | Web3Forms emails the inquiry to `zakiproduction10@gmail.com`. The access key is public. If Web3Forms fails, the visitor stays on the site and can send the same details through WhatsApp or email. |
 | **WhatsApp / email** | `config.js` | `whatsappNumber` must be digits only: `32456541151`. |
 | **Company no. / VAT** | `config.js` → `business` + `privacy.html` | Your KBO/BCE number. |
 | **Domain** | `index.html` `<head>` (canonical, og:url, og:image, JSON-LD), `robots.txt`, `sitemap.xml` | Currently `https://zakariyasharif.github.io/zaki-production/`. When you get your own domain, find & replace it everywhere. |
