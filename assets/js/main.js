@@ -333,6 +333,18 @@
     var status = $("#form-status");
     form.removeAttribute("target");
     form.action = "#contact";
+    var eventDate = form.elements.event_date;
+    var brusselsDate = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit"
+    });
+    function updateMinimumDate() {
+      eventDate.min = brusselsDate.format(new Date());
+    }
+    updateMinimumDate();
+    eventDate.addEventListener("focus", updateMinimumDate);
+    eventDate.addEventListener("pointerdown", updateMinimumDate);
+    window.addEventListener("pageshow", updateMinimumDate);
+    document.addEventListener("visibilitychange", updateMinimumDate);
 
     form.addEventListener("input", function () {
       if (status.textContent) {
@@ -354,6 +366,7 @@
         phone.reportValidity();
         return;
       }
+      updateMinimumDate();
       if (!form.reportValidity()) return;
       if (form.elements.language) form.elements.language.value = currentLang;
       if (form.elements.access_key && CFG.web3formsAccessKey) form.elements.access_key.value = CFG.web3formsAccessKey;
