@@ -326,44 +326,6 @@
   }
 
   /* ---------- Contact form ---------- */
-  function inquiryText(form) {
-    var lines = ["Zaki Production"];
-    new FormData(form).forEach(function (v, k) {
-      if (!v || k[0] === "_" || k === "consent" || k === "language" || k === "access_key" || k === "subject" || k === "from_name" || k === "botcheck") return;
-      var field = form.elements.namedItem(k);
-      var label = field && field.labels && field.labels[0];
-      lines.push((label ? label.textContent.trim() : k) + ": " + v);
-    });
-    return lines.join("\n");
-  }
-  function showSendDrafts(form, status, lead) {
-    var body = inquiryText(form);
-    var subject = "Zaki Production quote request";
-    status.className = "form-status err";
-    status.replaceChildren();
-    status.appendChild(document.createTextNode(lead || t("form.err")));
-    var actions = document.createElement("span");
-    actions.className = "form-fallback";
-    [
-      [t("form.wa"), "https://wa.me/" + CFG.whatsappNumber + "?text=" + encodeURIComponent(body)],
-      [t("form.mail"), "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CFG.email) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)]
-    ].forEach(function (item) {
-      var link = document.createElement("a");
-      link.href = item[1];
-      link.textContent = item[0];
-      link.className = "btn btn-gold";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      actions.appendChild(link);
-    });
-    var mailApp = document.createElement("a");
-    mailApp.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    mailApp.textContent = t("form.mailApp");
-    mailApp.className = "form-mail-app";
-    actions.appendChild(mailApp);
-    status.appendChild(actions);
-    status.scrollIntoView({ block: "nearest" });
-  }
   function initForm() {
     var form = $("#quote-form");
     if (!form) return;
@@ -373,7 +335,7 @@
     form.action = "#contact";
 
     form.addEventListener("input", function () {
-      if (status.querySelector(".form-fallback")) {
+      if (status.textContent) {
         status.className = "form-status";
         status.replaceChildren();
       }
@@ -404,6 +366,7 @@
       payload.access_key = CFG.web3formsAccessKey || payload.access_key;
 
       btn.disabled = true;
+      form.setAttribute("aria-busy", "true");
       btn.textContent = t("form.sending");
       var controller = new AbortController();
       var timer = setTimeout(function () { controller.abort(); }, 15000);
@@ -416,18 +379,25 @@
         });
         var result = await response.json();
         if (!response.ok || !result || result.success !== true) throw new Error("Web3Forms did not accept the request");
-        status.className = "form-status ok";
-        status.textContent = t("form.ok");
-        form.reset();
-        track("generate_lead", { event_type: payload.event_type, budget: payload.budget });
-        status.scrollIntoView({ block: "nearest" });
       } catch (error) {
-        showSendDrafts(form, status, t("form.err") + " " + t("form.ready"));
+        status.className = "form-status err";
+        status.textContent = ({
+          en: "Delivery not confirmed. Your details are still here. Please try again later.",
+          so: "Dirista lama xaqiijin. Xogtaadu weli waxay ku jirtaa foomka. Mar kale isku day goor dambe.",
+          nl: "Verzending niet bevestigd. Je gegevens staan nog in het formulier. Probeer het later opnieuw."
+        })[currentLang];
+        return;
       } finally {
         clearTimeout(timer);
         btn.disabled = false;
         btn.textContent = t("form.submit");
+        form.removeAttribute("aria-busy");
       }
+      status.className = "form-status ok";
+      status.textContent = t("form.ok");
+      form.reset();
+      status.scrollIntoView({ block: "nearest" });
+      track("generate_lead", { event_type: payload.event_type, budget: payload.budget });
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
