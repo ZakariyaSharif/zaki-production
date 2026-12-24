@@ -329,10 +329,18 @@
   function initForm() {
     var form = $("#quote-form");
     if (!form) return;
-    if (CFG.formEndpoint) form.action = CFG.formEndpoint.replace("https://formsubmit.co/ajax/", "https://formsubmit.co/");
-    form.method = "post";
-    form.noValidate = false;
+    var submit = $("button[type=submit]",form);
+    var panel = $("#form-status");
+    var words = {
+      en:["Review request","Copy your request, paste it into Gmail or WhatsApp, then press Send.","Copy request","Copied","Select and copy the text above."],
+      nl:["Aanvraag bekijken","Kopieer je aanvraag, plak deze in Gmail of WhatsApp en druk op Verzenden.","Kopiëren","Gekopieerd","Selecteer en kopieer de tekst hierboven."],
+      so:["Hubi codsiga","Koobi garee codsiga, ku dheji Gmail ama WhatsApp, kadibna taabo Dir.","Koobi garee","Waa la koobiyey","Dooro oo koobi garee qoraalka kore."]
+    };
+    Object.keys(words).forEach(function (lang) { I18N[lang]["form.submit"] = words[lang][0]; });
+    submit.textContent = words[currentLang][0];
+    form.addEventListener("input", function () { panel.replaceChildren(); });
     form.addEventListener("submit", function (event) {
+      event.preventDefault();
       if (form.elements._honey.value) { event.preventDefault(); return; }
       var phone = form.elements.phone;
       var value = phone.value.trim();
@@ -342,8 +350,40 @@
         phone.reportValidity();
         return;
       }
-      // Let the provider show its own confirmation or verification challenge.
-      if (form.elements.language) form.elements.language.value = currentLang;
+      var labels = words[currentLang];
+      var lines = ["Zaki Production"];
+      new FormData(form).forEach(function (v,k) {
+        if (!v || k[0] === "_" || k === "consent" || k === "language") return;
+        var field = form.elements.namedItem(k);
+        var label = field.labels && field.labels[0];
+        lines.push((label ? label.textContent : k) + ": " + v);
+      });
+      var preview = document.createElement("textarea");
+      preview.readOnly = true;
+      preview.rows = 8;
+      preview.setAttribute("aria-label", labels[0]);
+      preview.value = lines.join("\n");
+      preview.style.cssText = "width:100%;margin:12px 0;padding:12px;background:transparent;color:inherit;font:inherit";
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = labels[2];
+      copy.className = "btn btn-gold";
+      copy.onclick = async function () {
+        try { await navigator.clipboard.writeText(preview.value); copy.textContent = labels[3]; }
+        catch (_) { preview.select(); copy.textContent = labels[4]; }
+      };
+      var actions = document.createElement("span");
+      actions.style.cssText = "display:flex;flex-wrap:wrap;gap:14px;align-items:center";
+      actions.append(copy);
+      [["Gmail", "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CFG.email)], ["WhatsApp","https://wa.me/" + CFG.whatsappNumber]].forEach(function (item) {
+        var link = document.createElement("a");
+        link.href = item[1]; link.textContent = item[0] + " ↗";
+        link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.style.textDecoration = "underline";
+        actions.append(link);
+      });
+      panel.replaceChildren(labels[1],preview,actions);
+      panel.scrollIntoView({block:"nearest"});
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
