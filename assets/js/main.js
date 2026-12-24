@@ -326,22 +326,101 @@
   }
 
   /* ---------- Contact form ---------- */
+  function formSubmitAction() {
+    var endpoint = CFG.formEndpoint || "";
+    if (endpoint) return endpoint.replace("https://formsubmit.co/ajax/", "https://formsubmit.co/");
+    return CFG.email ? "https://formsubmit.co/" + CFG.email : "";
+  }
+  function inquiryText(form) {
+    var lines = ["Zaki Production"];
+    new FormData(form).forEach(function (v, k) {
+      if (!v || k[0] === "_" || k === "consent" || k === "language") return;
+      var field = form.elements.namedItem(k);
+      var label = field && field.labels && field.labels[0];
+      lines.push((label ? label.textContent.trim() : k) + ": " + v);
+    });
+    return lines.join("\n");
+  }
+  function showFormFallback(form, status) {
+    var copy = {
+      en: {
+        lead: "The request could not be sent automatically. Open WhatsApp or email with your details filled in, then press Send.",
+        wa: "WhatsApp",
+        email: "Email"
+      },
+      nl: {
+        lead: "De aanvraag kon niet automatisch worden verzonden. Open WhatsApp of e-mail met je gegevens, en druk daarna op Verzenden.",
+        wa: "WhatsApp",
+        email: "E-mail"
+      },
+      so: {
+        lead: "Codsiga si toos ah looma diri karin. Fur WhatsApp ama iimayl oo xogtaadu ku jirto, kadibna taabo Dir.",
+        wa: "WhatsApp",
+        email: "Iimayl"
+      }
+    };
+    var labels = copy[currentLang] || copy.en;
+    var body = inquiryText(form);
+    status.className = "form-status err";
+    status.replaceChildren();
+    status.appendChild(document.createTextNode(labels.lead));
+    var actions = document.createElement("span");
+    actions.className = "form-fallback";
+    [
+      [labels.wa, "https://wa.me/" + CFG.whatsappNumber + "?text=" + encodeURIComponent(body), true],
+      [labels.email, "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Zaki Production quote request") + "&body=" + encodeURIComponent(body), false]
+    ].forEach(function (item) {
+      var link = document.createElement("a");
+      link.href = item[1];
+      link.textContent = item[0];
+      link.className = "btn btn-gold";
+      if (item[2]) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      actions.appendChild(link);
+    });
+    status.appendChild(actions);
+    status.scrollIntoView({ block: "nearest" });
+  }
   function initForm() {
     var form = $("#quote-form");
     if (!form) return;
-    var submit = $("button[type=submit]",form);
-    var panel = $("#form-status");
-    var words = {
-      en:["Review request","Copy your request, paste it into Gmail or WhatsApp, then press Send.","Copy request","Copied","Select and copy the text above."],
-      nl:["Aanvraag bekijken","Kopieer je aanvraag, plak deze in Gmail of WhatsApp en druk op Verzenden.","Kopiëren","Gekopieerd","Selecteer en kopieer de tekst hierboven."],
-      so:["Hubi codsiga","Koobi garee codsiga, ku dheji Gmail ama WhatsApp, kadibna taabo Dir.","Koobi garee","Waa la koobiyey","Dooro oo koobi garee qoraalka kore."]
-    };
-    Object.keys(words).forEach(function (lang) { I18N[lang]["form.submit"] = words[lang][0]; });
-    submit.textContent = words[currentLang][0];
-    form.addEventListener("input", function () { panel.replaceChildren(); });
+    var btn = $("button[type=submit]", form);
+    var status = $("#form-status");
+    var next = $("#f-next");
+    var replyTo = $("#f-replyto");
+    form.method = "post";
+    form.removeAttribute("target");
+    form.action = formSubmitAction();
+    if (next && /^https?:$/.test(location.protocol)) {
+      var back = new URL(location.href);
+      back.searchParams.set("sent", "1");
+      back.hash = "contact";
+      next.value = back.toString();
+    }
+
+    var params = new URLSearchParams(location.search);
+    if (params.get("sent") === "1") {
+      status.className = "form-status ok";
+      status.textContent = t("form.ok");
+      form.reset();
+      params.delete("sent");
+      var clean = location.pathname + (params.toString() ? "?" + params.toString() : "") + "#contact";
+      history.replaceState({}, "", clean);
+      status.scrollIntoView({ block: "nearest" });
+      track("generate_lead", {});
+    }
+
+    window.addEventListener("pageshow", function () {
+      btn.disabled = false;
+      btn.textContent = t("form.submit");
+    });
+
     form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (form.elements._honey.value) { event.preventDefault(); return; }
+      status.className = "form-status";
+      if (!params.get("sent")) status.textContent = "";
+      if (form.elements._honey && form.elements._honey.value) {
+        event.preventDefault();
+        return;
+      }
       var phone = form.elements.phone;
       var value = phone.value.trim();
       if (value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")))) {
@@ -350,40 +429,18 @@
         phone.reportValidity();
         return;
       }
-      var labels = words[currentLang];
-      var lines = ["Zaki Production"];
-      new FormData(form).forEach(function (v,k) {
-        if (!v || k[0] === "_" || k === "consent" || k === "language") return;
-        var field = form.elements.namedItem(k);
-        var label = field.labels && field.labels[0];
-        lines.push((label ? label.textContent : k) + ": " + v);
-      });
-      var preview = document.createElement("textarea");
-      preview.readOnly = true;
-      preview.rows = 8;
-      preview.setAttribute("aria-label", labels[0]);
-      preview.value = lines.join("\n");
-      preview.style.cssText = "width:100%;margin:12px 0;padding:12px;background:transparent;color:inherit;font:inherit";
-      var copy = document.createElement("button");
-      copy.type = "button";
-      copy.textContent = labels[2];
-      copy.className = "btn btn-gold";
-      copy.onclick = async function () {
-        try { await navigator.clipboard.writeText(preview.value); copy.textContent = labels[3]; }
-        catch (_) { preview.select(); copy.textContent = labels[4]; }
-      };
-      var actions = document.createElement("span");
-      actions.style.cssText = "display:flex;flex-wrap:wrap;gap:14px;align-items:center";
-      actions.append(copy);
-      [["Gmail", "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CFG.email)], ["WhatsApp","https://wa.me/" + CFG.whatsappNumber]].forEach(function (item) {
-        var link = document.createElement("a");
-        link.href = item[1]; link.textContent = item[0] + " ↗";
-        link.target = "_blank"; link.rel = "noopener noreferrer";
-        link.style.textDecoration = "underline";
-        actions.append(link);
-      });
-      panel.replaceChildren(labels[1],preview,actions);
-      panel.scrollIntoView({block:"nearest"});
+      if (form.elements.language) form.elements.language.value = currentLang;
+      if (replyTo && form.elements.email) replyTo.value = form.elements.email.value;
+      if (!navigator.onLine) {
+        event.preventDefault();
+        showFormFallback(form, status);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = t("form.sending");
+      // Native POST lets the browser complete FormSubmit confirmation, captcha,
+      // or a security check. A background fetch cannot do that, which is why
+      // earlier AJAX attempts ended as "delivery could not be confirmed".
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
