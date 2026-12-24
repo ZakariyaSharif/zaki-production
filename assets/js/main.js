@@ -309,41 +309,76 @@
   function initForm() {
     var form = $("#quote-form"), status = $("#form-status");
     if (!form) return;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      status.className = "form-status"; status.textContent = "";
-
-      var bad = $$("[required]", form).filter(function (f) {
-        var ok = f.type === "checkbox" ? f.checked : f.checkValidity();
-        f.setAttribute("aria-invalid", String(!ok));
-        return !ok;
+    var btn = $("button[type=submit]", form);
+    var copy = {
+      en: ["Enter a valid phone number or leave it blank.", "Delivery could not be confirmed. Open a draft below and press Send."],
+      nl: ["Vul een geldig telefoonnummer in of laat het veld leeg.", "Verzending niet bevestigd. Open hieronder een concept en druk op Verzenden."],
+      so: ["Geli lambar telefoon oo sax ah ama ka tag meel bannaan.", "Dirista lama xaqiijin. Fur mid ka mid ah farriimaha hoose oo taabo Dir."]
+    };
+    function fallback() {
+      status.className = "form-status err";
+      status.textContent = (copy[currentLang] || copy.en)[1];
+      ["WhatsApp", "Email"].forEach(function (channel) {
+        var link = document.createElement("a");
+        link.textContent = channel;
+        link.className = "btn btn-gold";
+        link.style.margin = "0.5rem 0.5rem 0 0";
+        if (channel === "WhatsApp") link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.href = "#contact";
+        link.addEventListener("click", function (event) {
+          if (!form.reportValidity()) { event.preventDefault(); return; }
+          var lines = ["Zaki Production"];
+          new FormData(form).forEach(function (v, k) {
+            if (v && k[0] !== "_" && k !== "consent") lines.push(k.replace(/_/g, " ") + ": " + v);
+          });
+          var body = encodeURIComponent(lines.join("\n"));
+          link.href = channel === "WhatsApp"
+            ? "https://wa.me/" + CFG.whatsappNumber + "?text=" + body
+            : "mailto:" + CFG.email + "?subject=Zaki%20Production&body=" + body;
+        });
+        status.appendChild(document.createElement("br"));
+        status.appendChild(link);
       });
-      if (bad.length) { status.classList.add("err"); status.textContent = t("form.invalid"); bad[0].focus(); return; }
-      if (form._honey.value) return; // bot
-
-      var btn = $("button[type=submit]", form), label = btn.innerHTML;
+    }
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      status.className = "form-status"; status.textContent = "";
+      var phone = form.elements.phone, value = phone.value.trim();
+      var invalidPhone = value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")));
+      phone.setCustomValidity(invalidPhone ? (copy[currentLang] || copy.en)[0] : "");
+      if (!form.reportValidity() || form.elements._honey.value) return;
+      var data = new FormData(form);
+      data.set("language", currentLang);
+      data.delete("_honey");
+      var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = t("form.sending");
-      var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = v; });
-      data.language = currentLang;
-
-      fetch(CFG.formEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        status.classList.add("ok"); status.textContent = t("form.ok");
-        form.reset();
-        track("generate_lead", { event_type: data.event_type, budget: data.budget });
-      }).catch(function () {
-        status.classList.add("err");
-        status.innerHTML = t("form.err") + ' <a href="mailto:' + CFG.email + '">' + CFG.email + "</a>";
-      }).then(function () { btn.disabled = false; btn.innerHTML = label; });
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      try {
+        // Let the browser set the multipart boundary, avoiding a JSON preflight.
+        var response = await fetch(CFG.formEndpoint, {
+          method: "POST", headers: { Accept: "application/json" },
+          body: data, signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Request rejected");
+        var result = await response.json();
+        if (/^https:\/\/formsubmit\.co\//.test(CFG.formEndpoint) &&
+            result.success !== true && result.success !== "true") throw new Error("Unconfirmed submission");
+      } catch (error) {
+        fallback();
+        return;
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.innerHTML = label;
+      }
+      status.classList.add("ok"); status.textContent = t("form.ok");
+      form.reset();
+      track("generate_lead", { event_type: data.get("event_type"), budget: data.get("budget") });
     });
-    $$("input, select, textarea", form).forEach(function (f) {
-      f.addEventListener("input", function () { f.removeAttribute("aria-invalid"); });
-    });
+    form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
 
   /* ---------- Cookie consent + analytics (GA4 / Meta Pixel) ---------- */
