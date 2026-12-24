@@ -149,6 +149,10 @@ window.ZP_I18N = {
     "form.ok": "Bedankt! Je aanvraag is verzonden. Je hoort binnen 24 uur van me.",
     "form.err": "Er ging iets mis. Stuur me gerust een WhatsApp of e-mail.",
     "form.invalid": "Vul de verplichte velden in.",
+    "form.ready": "Je aanvraag staat klaar. Open WhatsApp of e-mail, controleer de gegevens en druk op Verzenden.",
+    "form.wa": "WhatsApp",
+    "form.mail": "Gmail",
+    "form.mailApp": "Open in mijn e-mailapp",
 
     "footer.tag": "Filmische huwelijks- & eventfotografie en film. Gevestigd in Gent, beschikbaar in heel België & Europa.",
     "footer.links": "Ontdek",
@@ -318,6 +322,10 @@ window.ZP_I18N = {
     "form.ok": "Mahadsanid! Codsigaaga waa la diray. 24 saacadood gudahood ayaad iga maqli doontaa.",
     "form.err": "Wax baa khaldamay. Fadlan WhatsApp ama iimayl igu soo dir.",
     "form.invalid": "Fadlan buuxi meelaha loo baahan yahay.",
+    "form.ready": "Codsigaagu waa diyaar. Fur WhatsApp ama iimayl, hubi xogta, kadibna taabo Dir.",
+    "form.wa": "WhatsApp",
+    "form.mail": "Gmail",
+    "form.mailApp": "Ku fur app-ka emailka",
 
     "footer.tag": "Sawir-qaadis iyo filim aroos & munaasabad oo filim u eg. Waxaan fadhinaa Ghent, waxaana laga heli karaa Beljam & Yurub oo dhan.",
     "footer.links": "Baadh",
@@ -349,6 +357,10 @@ window.ZP_I18N = {
     "form.ok": "Thank you! Your request has been sent. You'll hear from me within 24 hours.",
     "form.err": "Something went wrong. Please message me on WhatsApp or email instead.",
     "form.invalid": "Please fill in the required fields.",
+    "form.ready": "Your request is ready. Open WhatsApp or email, check the details, then press Send.",
+    "form.wa": "WhatsApp",
+    "form.mail": "Gmail",
+    "form.mailApp": "Open in my email app",
     "lb.soon": "This film is coming soon."
   }
 };

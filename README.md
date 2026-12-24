@@ -19,7 +19,7 @@ assets/video/           ← put hero.mp4 / hero.webm here
 |---|---|---|
 | **Prices** | `config.js` → `prices` | The current numbers are **examples only**. Also update the fallback text inside `data-price` spans in `index.html` for no-JS/SEO. |
 | **What's included** | `index.html` → `#services` + `i18n.js` (`services.*`) | Edit the English in HTML and the NL/SO in `i18n.js`. |
-| **Form email** | `config.js` → `formEndpoint` | Uses FormSubmit → `zakiproduction10@gmail.com`. The form posts in the browser (not AJAX) so confirmation and captcha can complete. **The first submission sends an activation email to that inbox. Click Activate Form once**, otherwise later requests are not delivered. After a successful send, FormSubmit returns the visitor to `?sent=1#contact`. |
+| **Form email** | Contact form | After **Send my request**, the visitor stays on the site and opens a WhatsApp or email draft with the inquiry already filled in, then presses Send. The form does not post to FormSubmit. |
 | **WhatsApp / email** | `config.js` | `whatsappNumber` must be digits only: `32456541151`. |
 | **Company no. / VAT** | `config.js` → `business` + `privacy.html` | Your KBO/BCE number. |
 | **Domain** | `index.html` `<head>` (canonical, og:url, og:image, JSON-LD), `robots.txt`, `sitemap.xml` | Currently `https://zakariyasharif.github.io/zaki-production/`. When you get your own domain, find & replace it everywhere. |
@@ -106,4 +106,4 @@ If you have a designed ZP logo file, replace these SVGs and keep the same file n
 - **SEO**: title, meta description, canonical, hreflang, Open Graph and Twitter cards, `LocalBusiness` JSON-LD, sitemap, robots, and alt text on every image.
 - **Accessibility**: skip link, full keyboard navigation (menu, filters, lightbox with focus trap and arrow keys, carousel, FAQ via native `<details>`), visible focus rings, `prefers-reduced-motion`, and AA+ contrast (body text 17:1, muted text 8.6:1, gold 9:1).
 - **GDPR**: the cookie banner offers Accept / Reject / Customise, nothing is tracked before consent, consent is re-asked after 6 months, a "Cookie settings" link sits in the footer, the form has a consent checkbox, and there's a privacy policy page.
-- **Conversion**: a "Request a quote" button in every section, a sticky "Book now" button, a floating WhatsApp button with a pre-filled message, and package buttons that pre-fill the form. Form submits, WhatsApp clicks and email clicks are tracked as GA4 `generate_lead` / Pixel `Lead` events.
+- **Conversion**: a "Request a quote" button in every section, a sticky "Book now" button, a floating WhatsApp button with a pre-filled message, and package buttons that pre-fill the form. Preparing a quote request, WhatsApp clicks and email clicks are tracked as GA4 `generate_lead` / Pixel `Lead` events.

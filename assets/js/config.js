@@ -13,13 +13,10 @@ window.ZP_CONFIG = {
   whatsappMessage: "Hi Zaki! I'd like to ask about availability for my event.",
 
   /* ---- Contact form ----------------------------------------------------- */
-  // Default: FormSubmit (free, no backend). The first submission sends a
-  // one-time activation email to the address below. Click it once and you're live.
-  // The page posts to the standard FormSubmit URL so the browser can complete
-  // confirmation, captcha, or a security check. The /ajax/ URL is kept here for
-  // reference; main.js strips /ajax/ before submit.
-  // To use Formspree instead: "https://formspree.io/f/YOUR_FORM_ID"
-  formEndpoint: "https://formsubmit.co/ajax/zakiproduction10@gmail.com",
+  // The quote form stays on this site. After Send, the visitor opens a WhatsApp
+  // or email draft with the inquiry already filled in, then presses Send there.
+  // FormSubmit is not used: its submission endpoint can fail and take the
+  // visitor off the site.
 
   /* ---- Social ----------------------------------------------------------- */
   social: {
