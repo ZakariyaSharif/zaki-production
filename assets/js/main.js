@@ -327,76 +327,23 @@
 
   /* ---------- Contact form ---------- */
   function initForm() {
-    var form = $("#quote-form"), status = $("#form-status");
+    var form = $("#quote-form");
     if (!form) return;
-    var btn = $("button[type=submit]", form);
-    var copy = {
-      en: ["Enter a valid phone number or leave it blank.", "Delivery could not be confirmed. Open a draft below and press Send."],
-      nl: ["Vul een geldig telefoonnummer in of laat het veld leeg.", "Verzending niet bevestigd. Open hieronder een concept en druk op Verzenden."],
-      so: ["Geli lambar telefoon oo sax ah ama ka tag meel bannaan.", "Dirista lama xaqiijin. Fur mid ka mid ah farriimaha hoose oo taabo Dir."]
-    };
-    function fallback() {
-      status.className = "form-status err";
-      status.textContent = (copy[currentLang] || copy.en)[1];
-      ["WhatsApp", "Email"].forEach(function (channel) {
-        var link = document.createElement("a");
-        link.textContent = channel;
-        link.className = "btn btn-gold";
-        link.style.margin = "0.5rem 0.5rem 0 0";
-        if (channel === "WhatsApp") link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.href = "#contact";
-        link.addEventListener("click", function (event) {
-          if (!form.reportValidity()) { event.preventDefault(); return; }
-          var lines = ["Zaki Production"];
-          new FormData(form).forEach(function (v, k) {
-            if (v && k[0] !== "_" && k !== "consent") lines.push(k.replace(/_/g, " ") + ": " + v);
-          });
-          var body = encodeURIComponent(lines.join("\n"));
-          link.href = channel === "WhatsApp"
-            ? "https://wa.me/" + CFG.whatsappNumber + "?text=" + body
-            : "mailto:" + CFG.email + "?subject=Zaki%20Production&body=" + body;
-        });
-        status.appendChild(document.createElement("br"));
-        status.appendChild(link);
-      });
-    }
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      if (btn.disabled) return;
-      status.className = "form-status"; status.textContent = "";
-      var phone = form.elements.phone, value = phone.value.trim();
-      var invalidPhone = value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")));
-      phone.setCustomValidity(invalidPhone ? (copy[currentLang] || copy.en)[0] : "");
-      if (!form.reportValidity() || form.elements._honey.value) return;
-      var data = new FormData(form);
-      data.set("language", currentLang);
-      data.delete("_honey");
-      var label = btn.innerHTML;
-      btn.disabled = true; btn.textContent = t("form.sending");
-      var controller = new AbortController();
-      var timer = setTimeout(function () { controller.abort(); }, 15000);
-      try {
-        // Let the browser set the multipart boundary, avoiding a JSON preflight.
-        var response = await fetch(CFG.formEndpoint, {
-          method: "POST", headers: { Accept: "application/json" },
-          body: data, signal: controller.signal
-        });
-        if (!response.ok) throw new Error("Request rejected");
-        var result = await response.json();
-        if (/^https:\/\/formsubmit\.co\//.test(CFG.formEndpoint) &&
-            result.success !== true && result.success !== "true") throw new Error("Unconfirmed submission");
-      } catch (error) {
-        fallback();
+    if (CFG.formEndpoint) form.action = CFG.formEndpoint.replace("https://formsubmit.co/ajax/", "https://formsubmit.co/");
+    form.method = "post";
+    form.noValidate = false;
+    form.addEventListener("submit", function (event) {
+      if (form.elements._honey.value) { event.preventDefault(); return; }
+      var phone = form.elements.phone;
+      var value = phone.value.trim();
+      if (value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")))) {
+        event.preventDefault();
+        phone.setCustomValidity(({nl:"Vul een geldig telefoonnummer in.",so:"Geli lambar telefoon oo sax ah."})[currentLang] || "Enter a valid phone number or leave it blank.");
+        phone.reportValidity();
         return;
-      } finally {
-        clearTimeout(timer);
-        btn.disabled = false;
-        btn.innerHTML = label;
       }
-      status.classList.add("ok"); status.textContent = t("form.ok");
-      form.reset();
-      track("generate_lead", { event_type: data.get("event_type"), budget: data.get("budget") });
+      // Let the provider show its own confirmation or verification challenge.
+      if (form.elements.language) form.elements.language.value = currentLang;
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
