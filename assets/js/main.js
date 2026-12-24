@@ -329,19 +329,19 @@
   function inquiryText(form) {
     var lines = ["Zaki Production"];
     new FormData(form).forEach(function (v, k) {
-      if (!v || k[0] === "_" || k === "consent" || k === "language") return;
+      if (!v || k[0] === "_" || k === "consent" || k === "language" || k === "access_key" || k === "subject" || k === "from_name" || k === "botcheck") return;
       var field = form.elements.namedItem(k);
       var label = field && field.labels && field.labels[0];
       lines.push((label ? label.textContent.trim() : k) + ": " + v);
     });
     return lines.join("\n");
   }
-  function showSendDrafts(form, status) {
+  function showSendDrafts(form, status, lead) {
     var body = inquiryText(form);
     var subject = "Zaki Production quote request";
-    status.className = "form-status ok";
+    status.className = "form-status err";
     status.replaceChildren();
-    status.appendChild(document.createTextNode(t("form.ready")));
+    status.appendChild(document.createTextNode(lead || t("form.err")));
     var actions = document.createElement("span");
     actions.className = "form-fallback";
     [
@@ -379,13 +379,12 @@
       }
     });
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      btn.disabled = false;
-      btn.textContent = t("form.submit");
+      if (btn.disabled) return;
       status.className = "form-status";
       status.replaceChildren();
-      if (form.elements._honey && form.elements._honey.value) return;
+      if ((form.elements._honey && form.elements._honey.value) || (form.elements.botcheck && form.elements.botcheck.checked)) return;
       var phone = form.elements.phone;
       var value = phone.value.trim();
       if (value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")))) {
@@ -395,8 +394,40 @@
       }
       if (!form.reportValidity()) return;
       if (form.elements.language) form.elements.language.value = currentLang;
-      showSendDrafts(form, status);
-      track("generate_lead", { event_type: form.elements.event_type.value, budget: form.elements.budget.value });
+      if (form.elements.access_key && CFG.web3formsAccessKey) form.elements.access_key.value = CFG.web3formsAccessKey;
+
+      var payload = {};
+      new FormData(form).forEach(function (v, k) {
+        if (k === "_honey" || k === "botcheck" || k === "consent") return;
+        payload[k] = v;
+      });
+      payload.access_key = CFG.web3formsAccessKey || payload.access_key;
+
+      btn.disabled = true;
+      btn.textContent = t("form.sending");
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      try {
+        var response = await fetch(CFG.web3formsEndpoint || "https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        var result = await response.json();
+        if (!response.ok || !result || result.success !== true) throw new Error("Web3Forms did not accept the request");
+        status.className = "form-status ok";
+        status.textContent = t("form.ok");
+        form.reset();
+        track("generate_lead", { event_type: payload.event_type, budget: payload.budget });
+        status.scrollIntoView({ block: "nearest" });
+      } catch (error) {
+        showSendDrafts(form, status, t("form.err") + " " + t("form.ready"));
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = t("form.submit");
+      }
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
