@@ -389,8 +389,9 @@ body.nav-open .site-header { background: var(--bg); -webkit-backdrop-filter: non
 .form-status { margin: 0; font-size: .92rem; flex: 1 1 100%; }
 .form-status.ok { color: #9fd3a8; }
 .form-status.err { color: #f0a597; }
-.form-fallback { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.form-fallback { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; align-items: center; }
 .form-fallback .btn { flex: 0 0 auto; }
+.form-mail-app { font-size: .88rem; text-underline-offset: 4px; }
 .hp { position: absolute; left: -9999px; }
 
 /* ---------- Footer ---------- */

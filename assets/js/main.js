@@ -326,11 +326,6 @@
   }
 
   /* ---------- Contact form ---------- */
-  function formSubmitAction() {
-    var endpoint = CFG.formEndpoint || "";
-    if (endpoint) return endpoint.replace("https://formsubmit.co/ajax/", "https://formsubmit.co/");
-    return CFG.email ? "https://formsubmit.co/" + CFG.email : "";
-  }
   function inquiryText(form) {
     var lines = ["Zaki Production"];
     new FormData(form).forEach(function (v, k) {
@@ -341,42 +336,31 @@
     });
     return lines.join("\n");
   }
-  function showFormFallback(form, status) {
-    var copy = {
-      en: {
-        lead: "The request could not be sent automatically. Open WhatsApp or email with your details filled in, then press Send.",
-        wa: "WhatsApp",
-        email: "Email"
-      },
-      nl: {
-        lead: "De aanvraag kon niet automatisch worden verzonden. Open WhatsApp of e-mail met je gegevens, en druk daarna op Verzenden.",
-        wa: "WhatsApp",
-        email: "E-mail"
-      },
-      so: {
-        lead: "Codsiga si toos ah looma diri karin. Fur WhatsApp ama iimayl oo xogtaadu ku jirto, kadibna taabo Dir.",
-        wa: "WhatsApp",
-        email: "Iimayl"
-      }
-    };
-    var labels = copy[currentLang] || copy.en;
+  function showSendDrafts(form, status) {
     var body = inquiryText(form);
-    status.className = "form-status err";
+    var subject = "Zaki Production quote request";
+    status.className = "form-status ok";
     status.replaceChildren();
-    status.appendChild(document.createTextNode(labels.lead));
+    status.appendChild(document.createTextNode(t("form.ready")));
     var actions = document.createElement("span");
     actions.className = "form-fallback";
     [
-      [labels.wa, "https://wa.me/" + CFG.whatsappNumber + "?text=" + encodeURIComponent(body), true],
-      [labels.email, "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Zaki Production quote request") + "&body=" + encodeURIComponent(body), false]
+      [t("form.wa"), "https://wa.me/" + CFG.whatsappNumber + "?text=" + encodeURIComponent(body)],
+      [t("form.mail"), "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(CFG.email) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body)]
     ].forEach(function (item) {
       var link = document.createElement("a");
       link.href = item[1];
       link.textContent = item[0];
       link.className = "btn btn-gold";
-      if (item[2]) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       actions.appendChild(link);
     });
+    var mailApp = document.createElement("a");
+    mailApp.href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    mailApp.textContent = t("form.mailApp");
+    mailApp.className = "form-mail-app";
+    actions.appendChild(mailApp);
     status.appendChild(actions);
     status.scrollIntoView({ block: "nearest" });
   }
@@ -385,62 +369,34 @@
     if (!form) return;
     var btn = $("button[type=submit]", form);
     var status = $("#form-status");
-    var next = $("#f-next");
-    var replyTo = $("#f-replyto");
-    form.method = "post";
     form.removeAttribute("target");
-    form.action = formSubmitAction();
-    if (next && /^https?:$/.test(location.protocol)) {
-      var back = new URL(location.href);
-      back.searchParams.set("sent", "1");
-      back.hash = "contact";
-      next.value = back.toString();
-    }
+    form.action = "#contact";
 
-    var params = new URLSearchParams(location.search);
-    if (params.get("sent") === "1") {
-      status.className = "form-status ok";
-      status.textContent = t("form.ok");
-      form.reset();
-      params.delete("sent");
-      var clean = location.pathname + (params.toString() ? "?" + params.toString() : "") + "#contact";
-      history.replaceState({}, "", clean);
-      status.scrollIntoView({ block: "nearest" });
-      track("generate_lead", {});
-    }
-
-    window.addEventListener("pageshow", function () {
-      btn.disabled = false;
-      btn.textContent = t("form.submit");
+    form.addEventListener("input", function () {
+      if (status.querySelector(".form-fallback")) {
+        status.className = "form-status";
+        status.replaceChildren();
+      }
     });
 
     form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      btn.disabled = false;
+      btn.textContent = t("form.submit");
       status.className = "form-status";
-      if (!params.get("sent")) status.textContent = "";
-      if (form.elements._honey && form.elements._honey.value) {
-        event.preventDefault();
-        return;
-      }
+      status.replaceChildren();
+      if (form.elements._honey && form.elements._honey.value) return;
       var phone = form.elements.phone;
       var value = phone.value.trim();
       if (value && (!/^\+?[\d\s().-]+$/.test(value) || !/^\d{6,15}$/.test(value.replace(/\D/g, "")))) {
-        event.preventDefault();
         phone.setCustomValidity(({nl:"Vul een geldig telefoonnummer in.",so:"Geli lambar telefoon oo sax ah."})[currentLang] || "Enter a valid phone number or leave it blank.");
         phone.reportValidity();
         return;
       }
+      if (!form.reportValidity()) return;
       if (form.elements.language) form.elements.language.value = currentLang;
-      if (replyTo && form.elements.email) replyTo.value = form.elements.email.value;
-      if (!navigator.onLine) {
-        event.preventDefault();
-        showFormFallback(form, status);
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = t("form.sending");
-      // Native POST lets the browser complete FormSubmit confirmation, captcha,
-      // or a security check. A background fetch cannot do that, which is why
-      // earlier AJAX attempts ended as "delivery could not be confirmed".
+      showSendDrafts(form, status);
+      track("generate_lead", { event_type: form.elements.event_type.value, budget: form.elements.budget.value });
     });
     form.elements.phone.addEventListener("input", function () { this.setCustomValidity(""); });
   }
